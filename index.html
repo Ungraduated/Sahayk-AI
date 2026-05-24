@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YojnaAI - सरकारी योजना खोजें</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --saffron: #FF6B00;
+  --saffron-light: #FF8C38;
+  --saffron-pale: #FFF3E8;
+  --green: #138808;
+  --green-light: #1ea80e;
+  --navy: #000080;
+  --navy-light: #1a1a9e;
+  --white: #FFFFFF;
+  --off-white: #F8F9FA;
+  --text: #1A1A2E;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --card-hover: 0 8px 40px rgba(0,0,0,0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #F5F5F0; color: var(--text); }
+.hindi { font-family: 'Noto Sans Devanagari', 'Baloo 2', sans-serif; }
+.display-font { font-family: 'Baloo 2', sans-serif; }
+
+/* ── NAVBAR ── */
+.navbar-main {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  padding: 12px 0;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,128,0.3);
+}
+.navbar-brand-text {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.6rem; font-weight: 800;
+  color: white; text-decoration: none;
+}
+.navbar-brand-text span { color: var(--saffron); }
+.navbar-tagline { color: rgba(255,255,255,0.7); font-size: 0.72rem; display: block; margin-top: -4px; }
+.tricolor-bar {
+  height: 3px;
+  background: linear-gradient(to right, var(--saffron) 33.3%, white 33.3% 66.6%, var(--green) 66.6%);
+}
+.lang-btn {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  color: white; padding: 5px 14px; border-radius: 20px; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s; margin-left: 8px;
+}
+.lang-btn.active, .lang-btn:hover { background: var(--saffron); border-color: var(--saffron); }
+
+/* ── HERO ── */
+.hero-section {
+  background: linear-gradient(135deg, var(--navy) 0%, #16213E 60%, #0F3460 100%);
+  padding: 60px 0 80px;
+  position: relative; overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 2.8rem; font-weight: 800;
+  color: white; line-height: 1.2; position: relative;
+}
+.hero-title span { color: var(--saffron); }
+.hero-subtitle {
+  color: rgba(255,255,255,0.75); font-size: 1.05rem;
+  margin: 16px 0 32px; position: relative;
+}
+.search-box {
+  background: white; border-radius: 16px;
+  padding: 8px 8px 8px 20px;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  position: relative;
+}
+.search-input {
+  border: none; outline: none; flex: 1;
+  font-size: 1.05rem; color: var(--text);
+  font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+  background: transparent;
+}
+.search-input::placeholder { color: #9CA3AF; }
+.btn-search {
+  background: linear-gradient(135deg, var(--saffron) 0%, #e55a00 100%);
+  border: none; border-radius: 12px; color: white;
+  padding: 12px 28px; font-weight: 600; font-size: 0.95rem;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.btn-search:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,107,0,0.4); }
+.btn-voice {
+  background: linear-gradient(135deg, var(--green) 0%, #0d6e06 100%);
+  border: none; border-radius: 12px; color: white;
+  width: 48px; height: 48px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+}
+.btn-voice:hover { transform: scale(1.05); }
+.btn-voice.listening { animation: pulse-green 1s infinite; background: #e74c3c; }
+@keyframes pulse-green {
+  0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(231,76,60,0); }
+}
+
+/* Quick Chips */
+.quick-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.chip {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.9); padding: 6px 14px; border-radius: 20px;
+  font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+}
+.chip:hover { background: var(--saffron); border-color: var(--saffron); }
+
+/* Stats */
+.stats-bar {
+  background: white; border-top: none;
+  padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.8rem; font-weight: 800; color: var(--saffron);
+}
+.stat-label { font-size: 0.78rem; color: var(--muted); }
+
+/* ── AI RESPONSE ── */
+.ai-response-card {
+  background: linear-gradient(135deg, #EEF2FF 0%, #E8F5E9 100%);
+  border: 1.5px solid #C7D2FE; border-radius: 16px;
+  padding: 24px; margin: 24px 0;
+  display: none; position: relative; overflow: hidden;
+}
+.ai-response-card::before {
+  content: '🤖';
+  position: absolute; right: 20px; top: 16px;
+  font-size: 1.5rem; opacity: 0.4;
+}
+.ai-label {
+  font-size: 0.75rem; font-weight: 600; color: #4F46E5;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+}
+.ai-text { font-size: 1rem; line-height: 1.7; color: var(--text); }
+
+/* ── SCHEME CARDS ── */
+.section-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.5rem; font-weight: 700; color: var(--text);
+  margin-bottom: 20px;
+}
+.scheme-card {
+  background: white; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); transition: all 0.25s;
+  height: 100%; cursor: pointer;
+}
+.scheme-card:hover { transform: translateY(-4px); box-shadow: var(--card-hover); border-color: var(--saffron); }
+.card-cat-bar { height: 4px; }
+.card-cat-bar.Education { background: linear-gradient(to right, #3B82F6, #8B5CF6); }
+.card-cat-bar.Agriculture { background: linear-gradient(to right, var(--green), #84cc16); }
+.card-cat-bar.Health { background: linear-gradient(to right, #ef4444, #f97316); }
+.card-cat-bar.Housing { background: linear-gradient(to right, #8B5CF6, #EC4899); }
+.card-cat-bar.Employment { background: linear-gradient(to right, var(--saffron), #EAB308); }
+.card-cat-bar.Finance { background: linear-gradient(to right, #0EA5E9, #06B6D4); }
+.card-cat-bar.Pension { background: linear-gradient(to right, #6366F1, #8B5CF6); }
+.card-cat-bar.Women\ \&\ Child { background: linear-gradient(to right, #EC4899, #F43F5E); }
+
+.card-body-inner { padding: 18px; }
+.card-cat-badge {
+  font-size: 0.7rem; font-weight: 600; padding: 3px 10px;
+  border-radius: 20px; display: inline-block; margin-bottom: 10px;
+}
+.badge-Education { background: #EEF2FF; color: #4F46E5; }
+.badge-Agriculture { background: #ECFDF5; color: #065F46; }
+.badge-Health { background: #FEF2F2; color: #991B1B; }
+.badge-Housing { background: #FAF5FF; color: #6D28D9; }
+.badge-Employment { background: #FFF7ED; color: #C2410C; }
+.badge-Finance { background: #EFF6FF; color: #1E40AF; }
+.badge-Pension { background: #EEF2FF; color: #3730A3; }
+
+.card-scheme-name {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.05rem; font-weight: 700; color: var(--text);
+  margin-bottom: 6px; line-height: 1.3;
+}
+.card-scheme-name-hi {
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.82rem; color: var(--muted); margin-bottom: 8px;
+}
+.card-desc { font-size: 0.85rem; color: #4B5563; line-height: 1.5; margin-bottom: 12px; }
+.card-amount {
+  background: var(--saffron-pale); border-radius: 8px;
+  padding: 8px 12px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.amount-label { font-size: 0.72rem; color: var(--muted); }
+.amount-value { font-size: 0.9rem; font-weight: 700; color: var(--saffron); }
+.card-deadline { font-size: 0.77rem; color: var(--muted); margin-bottom: 14px; }
+.card-deadline span { color: #EF4444; font-weight: 600; }
+.card-actions { display: flex; gap: 8px; }
+.btn-explain {
+  flex: 1; background: var(--navy); color: white; border: none;
+  border-radius: 8px; padding: 9px; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s; font-weight: 500;
+}
+.btn-explain:hover { background: var(--navy-light); }
+.btn-apply {
+  background: var(--saffron); color: white; border: none;
+  border-radius: 8px; padding: 9px 14px; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.2s; font-weight: 600;
+  text-decoration: none; display: flex; align-items: center;
+}
+.btn-apply:hover { background: #e55a00; }
+
+/* ── PROFILE PANEL ── */
+.profile-panel {
+  background: white; border-radius: 16px; padding: 24px;
+  border: 1px solid var(--border); box-shadow: var(--card-shadow);
+  position: sticky; top: 80px;
+}
+.profile-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.1rem; font-weight: 700; color: var(--text);
+  margin-bottom: 16px;
+}
+.form-label-small { font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+.form-control-sm-custom {
+  width: 100%; border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; font-size: 0.85rem; color: var(--text);
+  outline: none; transition: border 0.2s; background: var(--off-white);
+}
+.form-control-sm-custom:focus { border-color: var(--saffron); background: white; }
+.profile-field { margin-bottom: 12px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 1000;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: white; border-radius: 20px; max-width: 600px; width: 90%;
+  max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header-bar { height: 5px; border-radius: 20px 20px 0 0; background: var(--saffron); }
+.modal-inner { padding: 28px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--off-white); border: none; border-radius: 50%;
+  width: 36px; height: 36px; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-chip {
+  background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;
+  padding: 5px 12px; border-radius: 20px; font-size: 0.78rem;
+  display: inline-block; margin: 3px;
+}
+.ai-explain-box {
+  background: #F8F9FF; border-radius: 12px; padding: 20px;
+  margin-top: 16px; border: 1px solid #E0E7FF;
+  font-size: 0.9rem; line-height: 1.7; white-space: pre-wrap;
+}
+
+/* ── CATEGORIES ── */
+.cat-card {
+  background: white; border-radius: 14px; padding: 20px;
+  text-align: center; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.2s;
+}
+.cat-card:hover, .cat-card.active {
+  border-color: var(--saffron); background: var(--saffron-pale);
+  transform: translateY(-2px);
+}
+.cat-icon { font-size: 2rem; margin-bottom: 8px; }
+.cat-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.cat-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── LOADING ── */
+.spinner-ring {
+  width: 40px; height: 40px;
+  border: 3px solid #E5E7EB;
+  border-top-color: var(--saffron);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TOAST ── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; }
+.toast-msg {
+  background: var(--text); color: white; border-radius: 10px;
+  padding: 12px 20px; margin-top: 8px; font-size: 0.88rem;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--navy); color: rgba(255,255,255,0.7);
+  padding: 40px 0 20px; margin-top: 80px;
+}
+footer h5 { color: white; font-family: 'Baloo 2', sans-serif; }
+footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
+footer a:hover { color: var(--saffron); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 768px) {
+  .hero-title { font-size: 2rem; }
+  .profile-panel { position: static; margin-bottom: 20px; }
+}
+
+.no-results { text-align: center; padding: 60px 20px; }
+.no-results-icon { font-size: 4rem; margin-bottom: 16px; }
+.results-section { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Tricolor Bar -->
+<div class="tricolor-bar"></div>
+
+<!-- Navbar -->
+<nav class="navbar-main">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between">
+      <a class="navbar-brand-text" href="#">
+        <span>Yojna</span>AI
+        <span class="navbar-tagline hindi">सरकारी योजनाओं का डिजिटल साथी</span>
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <button class="lang-btn active" onclick="setLang('en')" id="btn-en">🇬🇧 EN</button>
+        <button class="lang-btn" onclick="setLang('hi')" id="btn-hi">🇮🇳 हिंदी</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container" style="position:relative; z-index:2">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <h1 class="hero-title" id="hero-title">
+          Find Government <span>Schemes</span><br/>Made for You
+        </h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          Search in Hindi or English. Get AI-powered guidance on scholarships, benefits & welfare programs.
+        </p>
+        <!-- Search Box -->
+        <div class="search-box">
+          <i class="fas fa-search" style="color:#9CA3AF; font-size:1.1rem;"></i>
+          <input type="text" class="search-input hindi" id="searchInput"
+            placeholder="छात्रवृत्ति के बारे में पूछें... / Ask about scholarships..."
+            onkeydown="if(event.key==='Enter') doSearch()"/>
+          <button class="btn-voice" id="voiceBtn" onclick="toggleVoice()" title="Voice Search">
+            <i class="fas fa-microphone" id="voiceIcon"></i>
+          </button>
+          <button class="btn-search" onclick="doSearch()" id="searchBtn">
+            <i class="fas fa-search me-2"></i><span id="searchBtnText">Search</span>
+          </button>
+        </div>
+        <!-- Quick chips -->
+        <div class="quick-chips mt-3">
+          <div class="chip" onclick="quickSearch('scholarship for students')">🎓 Student Scholarships</div>
+          <div class="chip hindi" onclick="quickSearch('किसान योजना')">🌾 किसान योजना</div>
+          <div class="chip" onclick="quickSearch('health insurance poor family')">🏥 Health Insurance</div>
+          <div class="chip" onclick="quickSearch('home loan subsidy')">🏠 Housing Scheme</div>
+          <div class="chip" onclick="quickSearch('business loan startup')">💼 Business Loan</div>
+        </div>
+      </div>
+      <div class="col-lg-4 text-center d-none d-lg-block">
+        <div style="font-size:6rem; opacity:0.5; filter:grayscale(0.3)">🏛️</div>
+        <div style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-top:8px">Government of India</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-3 stat-item">
+        <div class="stat-number">12+</div>
+        <div class="stat-label">Schemes Listed</div>
+      </div>
+      <div class="col-3 stat-item">
+        <div class="stat-number">8</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="col-3 stat-item">
+        <div class="stat-number">AI</div>
+        <div class="stat-label">Powered Search</div>
+      </div>
+      <div class="col-3 stat-item">
+        <div class="stat-number">2</div>
+        <div class="stat-label">Languages</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- Left: Profile + Categories -->
+    <div class="col-lg-3">
+      <!-- Profile Panel -->
+      <div class="profile-panel mb-4">
+        <div class="profile-title">👤 <span id="profileTitle">My Profile</span></div>
+        <div class="profile-field">
+          <div class="form-label-small" id="lbl-age">Age</div>
+          <input type="number" class="form-control-sm-custom" id="pAge" placeholder="e.g. 22" min="1" max="100"/>
+        </div>
+        <div class="profile-field">
+          <div class="form-label-small" id="lbl-cat">Category</div>
+          <select class="form-control-sm-custom" id="pCategory">
+            <option value="">Select Category</option>
+            <option>General</option>
+            <option>OBC</option>
+            <option>SC</option>
+            <option>ST</option>
+            <option>EWS</option>
+            <option>Minority</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <div class="form-label-small" id="lbl-edu">Education</div>
+          <select class="form-control-sm-custom" id="pEducation">
+            <option value="">Select Level</option>
+            <option>Class 8-10</option>
+            <option>Class 11-12</option>
+            <option>Graduate</option>
+            <option>Post Graduate</option>
+            <option>Diploma/ITI</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <div class="form-label-small" id="lbl-occ">Occupation</div>
+          <select class="form-control-sm-custom" id="pOccupation">
+            <option value="">Select</option>
+            <option>Student</option>
+            <option>Farmer</option>
+            <option>Business</option>
+            <option>Salaried</option>
+            <option>Daily Wage</option>
+            <option>Unemployed</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <div class="form-label-small" id="lbl-income">Annual Income</div>
+          <select class="form-control-sm-custom" id="pIncome">
+            <option value="">Select Range</option>
+            <option>Below 1 Lakh</option>
+            <option>1-2.5 Lakh</option>
+            <option>2.5-5 Lakh</option>
+            <option>5-10 Lakh</option>
+            <option>Above 10 Lakh</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <div class="form-label-small">State</div>
+          <input type="text" class="form-control-sm-custom" id="pLocation" placeholder="e.g. Uttar Pradesh"/>
+        </div>
+        <button class="btn-search w-100 mt-2" style="border-radius:8px; padding:10px;" onclick="saveProfile()">
+          <i class="fas fa-save me-2"></i><span id="saveBtnText">Save Profile</span>
+        </button>
+      </div>
+
+      <!-- Category Filter -->
+      <div>
+        <div class="section-title" style="font-size:1.1rem;" id="catTitle">Browse by Category</div>
+        <div id="categoryGrid" class="row g-2"></div>
+      </div>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="col-lg-9">
+
+      <!-- Loading -->
+      <div id="loadingDiv" class="text-center py-5" style="display:none">
+        <div class="spinner-ring mb-3"></div>
+        <div class="text-muted hindi" id="loadingText">Searching schemes...</div>
+      </div>
+
+      <!-- AI Response -->
+      <div class="ai-response-card" id="aiResponseCard">
+        <div class="ai-label">🤖 AI Assistant</div>
+        <div class="ai-text hindi" id="aiText"></div>
+      </div>
+
+      <!-- Results -->
+      <div id="resultsSection" class="results-section">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="section-title mb-0" id="resultsTitle">Search Results</div>
+          <div style="font-size:0.82rem; color:var(--muted)" id="resultsCount"></div>
+        </div>
+        <div class="row g-3" id="schemeCards"></div>
+      </div>
+
+      <!-- Welcome / Browse All -->
+      <div id="browseSection">
+        <div class="section-title" id="browseTitle">All Government Schemes</div>
+        <div class="row g-3" id="allSchemeCards"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Scheme Detail Modal -->
+<div class="modal-overlay" id="schemeModal" onclick="closeModalOutside(event)">
+  <div class="modal-box" style="position:relative">
+    <div class="modal-header-bar" id="modalBar"></div>
+    <div class="modal-inner">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="row g-4 pb-3">
+      <div class="col-md-4">
+        <h5 class="mb-2">YojnaAI</h5>
+        <p style="font-size:0.85rem;">AI-powered platform to discover government schemes, scholarships and welfare programs.</p>
+      </div>
+      <div class="col-md-4">
+        <h5 class="mb-2">Useful Links</h5>
+        <ul class="list-unstyled" style="font-size:0.85rem;">
+          <li><a href="https://scholarships.gov.in" target="_blank">📚 National Scholarship Portal</a></li>
+          <li><a href="https://pmkisan.gov.in" target="_blank">🌾 PM Kisan Portal</a></li>
+          <li><a href="https://pmjay.gov.in" target="_blank">🏥 Ayushman Bharat</a></li>
+          <li><a href="https://india.gov.in" target="_blank">🏛️ India.gov.in</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h5 class="mb-2">About</h5>
+        <p style="font-size:0.85rem;">Built for the hackathon to help citizens discover and access government benefits. Powered by Gemini AI.</p>
+      </div>
+    </div>
+    <hr style="border-color: rgba(255,255,255,0.1)"/>
+    <div class="text-center" style="font-size:0.8rem;">
+      Made with ❤️ in India | YojnaAI © 2025
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────
+let currentLang = 'en';
+let recognition = null;
+let isListening = false;
+let savedProfile = {};
+const TRANSLATIONS = {
+  en: {
+    heroTitle: 'Find Government <span>Schemes</span><br/>Made for You',
+    heroSubtitle: 'Search in Hindi or English. Get AI-powered guidance on scholarships, benefits & welfare programs.',
+    searchPlaceholder: 'Ask about scholarships, farming schemes, health insurance...',
+    searchBtn: 'Search', profileTitle: 'My Profile', catTitle: 'Browse by Category',
+    browseTitle: 'All Government Schemes', saveBtnText: 'Save Profile',
+    loadingText: 'Searching relevant schemes...', resultsTitle: 'Search Results',
+    lblAge: 'Age', lblCat: 'Category', lblEdu: 'Education', lblOcc: 'Occupation', lblIncome: 'Annual Income'
+  },
+  hi: {
+    heroTitle: 'आपके लिए सरकारी <span>योजनाएं</span><br/>खोजें',
+    heroSubtitle: 'हिंदी या अंग्रेजी में पूछें। छात्रवृत्ति, लाभ और कल्याण कार्यक्रमों पर AI सहायता पाएं।',
+    searchPlaceholder: 'छात्रवृत्ति, किसान योजना, स्वास्थ्य बीमा के बारे में पूछें...',
+    searchBtn: 'खोजें', profileTitle: 'मेरी प्रोफ़ाइल', catTitle: 'श्रेणी से खोजें',
+    browseTitle: 'सभी सरकारी योजनाएं', saveBtnText: 'प्रोफ़ाइल सहेजें',
+    loadingText: 'संबंधित योजनाएं खोज रहे हैं...', resultsTitle: 'खोज परिणाम',
+    lblAge: 'आयु', lblCat: 'वर्ग', lblEdu: 'शिक्षा', lblOcc: 'व्यवसाय', lblIncome: 'वार्षिक आय'
+  }
+};
+
+const CAT_ICONS = {
+  'Education': '🎓', 'Agriculture': '🌾', 'Health': '🏥',
+  'Housing': '🏠', 'Employment': '💼', 'Finance': '💰',
+  'Pension': '👴', 'Women & Child': '👶'
+};
+
+// ── LANGUAGE ───────────────────────────────────────────────────────────
+function setLang(lang) {
+  currentLang = lang;
+  const t = TRANSLATIONS[lang];
+  document.getElementById('hero-title').innerHTML = t.heroTitle;
+  document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
+  document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+  document.getElementById('searchBtnText').textContent = t.searchBtn;
+  document.getElementById('profileTitle').textContent = t.profileTitle;
+  document.getElementById('catTitle').textContent = t.catTitle;
+  document.getElementById('browseTitle').textContent = t.browseTitle;
+  document.getElementById('saveBtnText').textContent = t.saveBtnText;
+  document.getElementById('loadingText').textContent = t.loadingText;
+  document.getElementById('resultsTitle').textContent = t.resultsTitle;
+  document.getElementById('lbl-age').textContent = t.lblAge;
+  document.getElementById('lbl-cat').textContent = t.lblCat;
+  document.getElementById('lbl-edu').textContent = t.lblEdu;
+  document.getElementById('lbl-occ').textContent = t.lblOcc;
+  document.getElementById('lbl-income').textContent = t.lblIncome;
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-hi').classList.toggle('active', lang==='hi');
+}
+
+// ── PROFILE ────────────────────────────────────────────────────────────
+function getProfile() {
+  return {
+    age: document.getElementById('pAge').value,
+    category: document.getElementById('pCategory').value,
+    education: document.getElementById('pEducation').value,
+    occupation: document.getElementById('pOccupation').value,
+    income: document.getElementById('pIncome').value,
+    location: document.getElementById('pLocation').value
+  };
+}
+function saveProfile() {
+  savedProfile = getProfile();
+  showToast(currentLang === 'hi' ? 'प्रोफ़ाइल सहेजी गई ✓' : 'Profile saved ✓');
+}
+
+// ── VOICE ──────────────────────────────────────────────────────────────
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice search not supported in this browser');
+    return;
+  }
+  if (isListening) {
+    recognition && recognition.stop();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('voiceBtn').classList.add('listening');
+    document.getElementById('voiceIcon').className = 'fas fa-stop';
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('searchInput').value = transcript;
+    doSearch();
+  };
+  recognition.onend = () => {
+    isListening = false;
+    document.getElementById('voiceBtn').classList.remove('listening');
+    document.getElementById('voiceIcon').className = 'fas fa-microphone';
+  };
+  recognition.onerror = () => {
+    showToast('Voice recognition error. Please try again.');
+  };
+  recognition.start();
+}
+
+// ── SEARCH ─────────────────────────────────────────────────────────────
+function quickSearch(q) {
+  document.getElementById('searchInput').value = q;
+  doSearch();
+}
+
+async function doSearch() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) { showToast(currentLang==='hi' ? 'कृपया कुछ पूछें' : 'Please enter a search query'); return; }
+
+  document.getElementById('loadingDiv').style.display = 'block';
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('browseSection').style.display = 'none';
+  document.getElementById('aiResponseCard').style.display = 'none';
+
+  try {
+    const resp = await fetch('/api/search', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ query, profile: getProfile(), language: currentLang })
+    });
+    const data = await resp.json();
+    document.getElementById('loadingDiv').style.display = 'none';
+
+    if (data.ai_response) {
+      document.getElementById('aiText').textContent = data.ai_response;
+      document.getElementById('aiResponseCard').style.display = 'block';
+    }
+
+    if (data.schemes && data.schemes.length > 0) {
+      document.getElementById('resultsCount').textContent =
+        `${data.total_found} scheme${data.total_found!==1?'s':''} found`;
+      renderSchemeCards(data.schemes, 'schemeCards');
+      document.getElementById('resultsSection').style.display = 'block';
+    } else {
+      document.getElementById('schemeCards').innerHTML = `
+        <div class="col-12 no-results">
+          <div class="no-results-icon">🔍</div>
+          <h5>${currentLang==='hi'?'कोई योजना नहीं मिली':'No schemes found'}</h5>
+          <p class="text-muted">${currentLang==='hi'?'कृपया अलग शब्द आज़माएं':'Try different keywords'}</p>
+        </div>`;
+      document.getElementById('resultsSection').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('loadingDiv').style.display = 'none';
+    showToast('Error connecting to server. Please try again.');
+    console.error(e);
+  }
+}
+
+// ── RENDER CARDS ───────────────────────────────────────────────────────
+function renderSchemeCards(schemes, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  schemes.forEach(s => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6 col-lg-4';
+    const badge = `badge-${s.category}` in {} ? s.category : 'Employment';
+    col.innerHTML = `
+      <div class="scheme-card" onclick="openSchemeModal(${s.id})">
+        <div class="card-cat-bar ${s.category}"></div>
+        <div class="card-body-inner">
+          <span class="card-cat-badge badge-${s.category.replace(/ /g,'\\ ')}">${CAT_ICONS[s.category]||'📋'} ${s.category}</span>
+          <div class="card-scheme-name">${s.name}</div>
+          <div class="card-scheme-name-hi hindi">${s.name_hi}</div>
+          <div class="card-desc">${s.description.substring(0,110)}...</div>
+          <div class="card-amount">
+            <i class="fas fa-rupee-sign" style="color:var(--saffron)"></i>
+            <div>
+              <div class="amount-label">Benefit</div>
+              <div class="amount-value">${s.amount}</div>
+            </div>
+          </div>
+          <div class="card-deadline">
+            <i class="far fa-calendar-alt me-1"></i>
+            Deadline: <span>${s.deadline}</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn-explain" onclick="event.stopPropagation(); explainScheme(${s.id})">
+              <i class="fas fa-robot me-1"></i> AI Explain
+            </button>
+            <a class="btn-apply" href="${s.apply_link}" target="_blank" onclick="event.stopPropagation()">
+              Apply <i class="fas fa-external-link-alt ms-1" style="font-size:0.75rem"></i>
+            </a>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(col);
+  });
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────
+async function openSchemeModal(id) {
+  const resp = await fetch(`/api/scheme/${id}`);
+  const s = await resp.json();
+  document.getElementById('modalBar').style.background = getCatColor(s.category);
+  document.getElementById('modalContent').innerHTML = `
+    <span class="card-cat-badge badge-${s.category}" style="font-size:0.8rem">${CAT_ICONS[s.category]||'📋'} ${s.category}</span>
+    <h3 class="display-font mt-2 mb-1">${s.name}</h3>
+    <p class="hindi text-muted mb-3">${s.name_hi}</p>
+    <p style="font-size:0.9rem; color:#4B5563;">${s.description}</p>
+    <div class="row g-3 my-2">
+      <div class="col-6">
+        <div style="background:#FFF7ED; border-radius:10px; padding:14px;">
+          <div style="font-size:0.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; margin-bottom:4px;">💰 Benefit</div>
+          <div style="font-size:0.95rem; font-weight:700; color:var(--saffron);">${s.amount}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div style="background:#FEF2F2; border-radius:10px; padding:14px;">
+          <div style="font-size:0.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; margin-bottom:4px;">📅 Deadline</div>
+          <div style="font-size:0.95rem; font-weight:700; color:#EF4444;">${s.deadline}</div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-3">
+      <div style="font-weight:600; margin-bottom:8px; font-size:0.85rem;">✅ Eligibility</div>
+      <p style="font-size:0.88rem; background:#F0FDF4; padding:12px; border-radius:10px; color:#166534;">${s.eligibility}</p>
+    </div>
+    <div class="mb-3">
+      <div style="font-weight:600; margin-bottom:8px; font-size:0.85rem;">📄 Documents Required</div>
+      <div>${s.documents.map(d=>`<span class="doc-chip">${d}</span>`).join('')}</div>
+    </div>
+    <div class="mb-3">
+      <div style="font-weight:600; margin-bottom:4px; font-size:0.85rem;">🏛️ Ministry</div>
+      <div style="font-size:0.85rem; color:var(--muted);">${s.ministry}</div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn-explain flex-grow-1" style="border-radius:10px; padding:12px;"
+        onclick="explainScheme(${s.id})">
+        <i class="fas fa-robot me-2"></i>Get AI Explanation
+      </button>
+      <a class="btn-apply" href="${s.apply_link}" target="_blank"
+        style="border-radius:10px; padding:12px 20px; text-decoration:none;">
+        Apply Now <i class="fas fa-external-link-alt ms-1"></i>
+      </a>
+    </div>
+    <div id="aiExplainBox"></div>
+  `;
+  document.getElementById('schemeModal').classList.add('active');
+}
+
+async function explainScheme(id) {
+  const box = document.getElementById('aiExplainBox') || document.createElement('div');
+  box.innerHTML = '<div class="ai-explain-box mt-3" style="text-align:center"><div class="spinner-ring mb-2"></div><div>Getting AI explanation...</div></div>';
+  if (!box.parentElement) document.getElementById('modalContent').appendChild(box);
+
+  try {
+    const resp = await fetch('/api/explain', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ scheme_id: id, language: currentLang })
+    });
+    const data = await resp.json();
+    box.innerHTML = `
+      <div class="ai-explain-box mt-3 hindi">
+        <div class="ai-label">🤖 AI Explanation</div>
+        ${data.explanation}
+      </div>`;
+    // Read aloud
+    if ('speechSynthesis' in window) {
+      const utter = new SpeechSynthesisUtterance(data.explanation);
+      utter.lang = currentLang==='hi' ? 'hi-IN' : 'en-IN';
+      window.speechSynthesis.speak(utter);
+    }
+  } catch(e) {
+    box.innerHTML = '<div class="ai-explain-box mt-3 text-danger">Could not load explanation. Please try again.</div>';
+  }
+}
+
+function getCatColor(cat) {
+  const colors = {
+    'Education': 'linear-gradient(to right, #3B82F6, #8B5CF6)',
+    'Agriculture': 'linear-gradient(to right, #16a34a, #84cc16)',
+    'Health': 'linear-gradient(to right, #ef4444, #f97316)',
+    'Housing': 'linear-gradient(to right, #8B5CF6, #EC4899)',
+    'Employment': 'linear-gradient(to right, #FF6B00, #EAB308)',
+    'Finance': 'linear-gradient(to right, #0EA5E9, #06B6D4)',
+    'Pension': 'linear-gradient(to right, #6366F1, #8B5CF6)',
+    'Women & Child': 'linear-gradient(to right, #EC4899, #F43F5E)'
+  };
+  return colors[cat] || 'linear-gradient(to right, var(--saffron), var(--green))';
+}
+
+function closeModal() { document.getElementById('schemeModal').classList.remove('active'); window.speechSynthesis && window.speechSynthesis.cancel(); }
+function closeModalOutside(e) { if(e.target.id==='schemeModal') closeModal(); }
+
+// ── CATEGORIES ─────────────────────────────────────────────────────────
+async function loadCategories() {
+  try {
+    const resp = await fetch('/api/categories');
+    const data = await resp.json();
+    const grid = document.getElementById('categoryGrid');
+    grid.innerHTML = '';
+    // All button
+    const allDiv = document.createElement('div');
+    allDiv.className = 'col-6';
+    allDiv.innerHTML = `<div class="cat-card active" id="cat-all" onclick="filterCategory('')">
+      <div class="cat-icon">🏛️</div>
+      <div class="cat-name">All</div>
+      <div class="cat-count">${data.categories.reduce((a,c)=>a+c.count,0)}</div>
+    </div>`;
+    grid.appendChild(allDiv);
+    data.categories.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'col-6';
+      div.innerHTML = `<div class="cat-card" id="cat-${c.name.replace(/ /g,'-')}"
+        onclick="filterCategory('${c.name}')">
+        <div class="cat-icon">${CAT_ICONS[c.name]||'📋'}</div>
+        <div class="cat-name">${c.name}</div>
+        <div class="cat-count">${c.count} schemes</div>
+      </div>`;
+      grid.appendChild(div);
+    });
+  } catch(e) { console.error(e); }
+}
+
+async function filterCategory(cat) {
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('active'));
+  const catId = cat ? `cat-${cat.replace(/ /g,'-')}` : 'cat-all';
+  document.getElementById(catId) && document.getElementById(catId).classList.add('active');
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('aiResponseCard').style.display = 'none';
+
+  const resp = await fetch(`/api/schemes/all?category=${encodeURIComponent(cat)}`);
+  const data = await resp.json();
+  document.getElementById('browseTitle').textContent = cat ? `${CAT_ICONS[cat]||'📋'} ${cat} Schemes` : 'All Government Schemes';
+  renderSchemeCards(data.schemes, 'allSchemeCards');
+  document.getElementById('browseSection').style.display = 'block';
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast-msg';
+  t.textContent = msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────
+async function init() {
+  loadCategories();
+  const resp = await fetch('/api/schemes/all');
+  const data = await resp.json();
+  renderSchemeCards(data.schemes, 'allSchemeCards');
+  document.getElementById('browseSection').style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
