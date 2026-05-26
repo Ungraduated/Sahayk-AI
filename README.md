@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # YojnaAI - Government Schemes Discovery Platform
 
 ## Setup & Run
@@ -44,3 +45,6 @@ http://localhost:5000
 - Voice search works in Chrome/Edge (best support)
 - Text-to-speech reads AI explanations aloud
 - No database setup needed - all data is in app.py
+=======
+# Sahayk-AI
+>>>>>>> 2ae77b9f8e3324cd504a4895ffe1a29d58fe5e02
